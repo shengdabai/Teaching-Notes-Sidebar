@@ -1,177 +1,58 @@
-# teaching-notes-sidebar
+# Teaching Notes Sidebar
 
-Chrome extension that turns Chinese text into leveled teaching notes (pinyin + English) via 9 AI providers. MV3, BYO key.
+[简体中文](#中文) · [Chrome manual checks](docs/chrome-debug-checklist.md)
 
-## Business Context
+Chinese Teaching Note Builder is a Manifest V3 extension for teachers preparing Chinese vocabulary or sentence notes. Paste or type Chinese in Chrome's side panel, choose a level, and get a note plus an English explanation. The extension does not read the current page or inject UI into it.
 
-- **Category:** education product
-- **Audience:** learners, teachers, parents, and education operators who need a clearer learning or exam-prep workflow.
-- **Repository status:** Public repository. Keep examples, docs, and issues free of credentials, private data, and machine-specific paths.
-- **Topics:** ai, browser-extension, chinese, chrome-extension, deepseek, llm, manifest-v3, notes, pinyin, teaching
+## Install and use
 
-## What This Project Is For
+1. Clone or download this repository. Use desktop Chrome with the [Side Panel API](https://developer.chrome.com/docs/extensions/reference/api/sidePanel) (available in Chrome 114 and later).
+2. Open `chrome://extensions/`. Turn on **Developer mode**, select **Load unpacked**, and choose the repository folder containing [manifest.json](manifest.json). No Node.js, build step, or package install is needed to load it.
+3. Pin the extension and click its toolbar icon to open the side panel. In the extension's **Options**, select a provider and model, enter your own API key, and save. DeepSeek is selected by default.
+4. Start with synthetic input such as `经济发展`. Choose **A** for pinyin only, **B** for Chinese with word-grouped pinyin, or **C** for Chinese only. The English explanation is separate in each mode. Click **Generate**.
+5. Copy the note, the explanation, or all fields. **Export MD** downloads notes already saved by successful generations. It does not include unsaved edits. **Reset** clears the visible fields and returns to A, but does not erase saved notes.
 
-- Chrome extension that turns Chinese text into leveled teaching notes (pinyin + English) via 9 AI providers. MV3, BYO key.
-- Give users a concrete learning workflow instead of a loose collection of content.
-- Make practice, feedback, review, or recommendation steps easier to repeat.
+This repository documents unpacked installation. It does not provide a Chrome Web Store installation link.
 
-## Where It Fits
+## Providers and data
 
-This repository supports productized learning workflows: diagnostic input, guided practice, review loops, and clearer handoff between learner, teacher, and software.
+- The settings list eight built-in providers (DeepSeek, MiniMax, GLM, OpenAI, Claude, Kimi, Qwen, and Gemini) and a **Custom** OpenAI-compatible option. Model and region access depend on the account and provider. The configured model IDs are not a guarantee of current availability.
+- **Generate** sends the input and level instructions directly to the selected API, with your key used to authenticate. **Test Connection** sends a small synthetic prompt to that API with your key. Either may be billable. Note generation is not offline, and provider retention is governed by the provider's terms.
+- **Custom** requires a complete API URL. The app accepts HTTPS or loopback HTTP and rejects redirects. Saving a URL does not grant browser access to its origin. The manifest only grants host permissions to the eight built-in hosts. A different endpoint may fail if it does not allow the extension's origin. See [Chrome's cross-origin request rules](https://developer.chrome.com/docs/extensions/develop/concepts/network-requests).
+- The API key, settings, draft input and level, and saved source text and notes persist in `chrome.storage.local` in the Chrome profile. It is not a credential vault. Use synthetic examples when trying the extension, and keep learner records, keys and exported notes out of public issues and screenshots.
 
-## Technical Overview
+## Project map and checks
 
-- **Primary language:** JavaScript
-- **Detected stack:** JavaScript, Node.js
-- **Default branch:** `main`
-- **Visibility:** `PUBLIC`
-- **License:** MIT License
+| Entry | Purpose |
+| --- | --- |
+| [manifest.json](manifest.json) and [background.js](background.js) | Extension permissions, menu entry points and toolbar action. |
+| [sidepanel.html](sidepanel.html) and [sidepanel.js](sidepanel.js) | Input, A/B/C levels, generation, copy and Markdown export. |
+| [settings.html](settings.html) and [settings.js](settings.js) | Provider, model and API key settings. |
+| [lib/llm-client.js](lib/llm-client.js), [lib/prompt-builder.js](lib/prompt-builder.js) and [lib/storage.js](lib/storage.js) | Provider requests, teaching prompt construction and local persistence. |
+| [tests/](tests/) and [CI workflow](.github/workflows/ci.yml) | Automated fixture tests and version alignment check. |
+| [Chrome debug checklist](docs/chrome-debug-checklist.md) | Manual scenarios for the current side-panel UI. The March 2026 plans are historical. |
+| [SECURITY.md](SECURITY.md) | How to report security issues privately. |
 
-## Repository Map
+For local tests, use Node.js 22.12+ in the 22.x line, or Node.js 24 or later. The CI job uses Node.js 20, which requires 20.19+ for the locked Vite version.
 
-- `docs`
-- `tests`
-- `LICENSE`
-- `README.md`
-- `SECURITY.md`
-- `background.js`
-- `icons`
-- `lib`
-- `manifest.json`
-- `package-lock.json`
-- `package.json`
-
-## Quick Start
-
-Use the commands that match the current project state:
-
-```bash
+```sh
 npm ci
-npm run test
+npm test
 ```
 
-| Command | Purpose |
-|---|---|
-| `npm ci` | Install project dependencies from the lockfile. |
-| `npm run test` | vitest run |
-
-The extension has no build step. Load the repository directory as an unpacked extension; see the [Chrome debug checklist](docs/chrome-debug-checklist.md) for manual checks.
-
-## Operating Notes
-
-- Keep real credentials out of the repository. Use local environment files, GitHub repository secrets, or the deployment platform secret manager.
-- If a `.env.example` file exists, treat it as documentation only; never commit filled-in `.env` files.
-- Before publishing screenshots, demos, or client examples, remove private names, internal paths, account IDs, and API endpoints.
-- The `Repository Hygiene` workflow is a lightweight guardrail, not a replacement for product-specific tests.
-
-## Delivery Checklist
-
-- [ ] README describes the user, business outcome, and operating boundary.
-- [ ] Setup or preview commands are current and do not rely on private machine state.
-- [ ] No real secrets, private user data, or machine-local state are tracked.
-- [ ] Screenshots, demos, or sample outputs are safe to share publicly when the repository is public.
-- [ ] Product-specific tests or smoke checks are documented before production use.
-
-## Roadmap
-
-- Tighten the fastest path from clone to useful demo.
-- Add project-specific screenshots, sample outputs, or a short walkthrough where useful.
-- Promote repeated manual steps into scripts, tests, or documented workflows.
-- Keep security, privacy, and licensing boundaries explicit as the project evolves.
-
-## Maintainer Notes
-
-Maintained by [Tony Sheng](https://github.com/shengdabai). This README is written as a business-facing handoff: it should help a future collaborator, client, or reviewer understand why the repository exists, how to inspect it, and what must be true before it is reused or shipped.
-
-You might also like my other browser + AI experiments:
-- **[insidebar-ai](https://github.com/shengdabai/insidebar-ai)**
-- **[freespace](https://github.com/shengdabai/freespace)**
-- **[browser-extensions](https://github.com/shengdabai/browser-extensions)**
-
-## License
-
-MIT — see the [LICENSE](LICENSE) file.
-
----
+Installing the locked dev dependencies may contact npm. Vitest and jsdom use simulated Chrome APIs and provider responses. The suite does not load an extension in a real Chrome profile or check live model availability. In the debug checklist, steps that use a real key and endpoint require a separate live test.
 
 ## 中文
 
-> 把任意中文词句一键变成干净、分级的教学笔记 —— 拼音、英文释义、难度分层，全部在浏览器里完成。内置 9 家大模型。
+这是一个 Chrome 教学笔记侧边栏。输入或粘贴中文后，选择 **A**（仅拼音）、**B**（中文与按词拼音）或 **C**（仅中文），即可生成笔记和独立的英文释义。扩展不读取当前网页，也不往网页注入界面。
 
-**[English](#teaching-notes-sidebar) | 中文**
+- **安装**：用支持侧边栏的桌面 Chrome 打开 `chrome://extensions/`，打开开发者模式，点「加载已解压的扩展程序」，选中包含 `manifest.json` 的仓库根目录。无需构建或安装 npm 包。固定图标后，点图标打开侧边栏。
+- **使用**：在扩展选项里选服务商和模型，保存自己的 API Key。先用「经济发展」等合成文字测试。成功生成后会自动保存。**Export MD** 导出已保存笔记，不含未保存的编辑。**Reset** 只清空面板，不删除历史笔记。
+- **数据**：生成请求会把输入和级别要求直接发给所选服务商，并使用 API Key 鉴权。「Test Connection」也会发真实请求，两种操作都可能计费。Key、草稿和笔记都存在本 Chrome 配置的本地扩展存储里，不是加密保险库。不要提交学生资料或在公开截图中展示 Key。
+- **验证**：上面的 `npm ci` 和 `npm test` 使用模拟数据和接口。真实 Chrome 安装请参照[手动检查清单](docs/chrome-debug-checklist.md)，不要把模拟测试通过当成真实服务商可用。
 
-[![Last commit](https://img.shields.io/github/last-commit/shengdabai/teaching-notes-sidebar)](https://github.com/shengdabai/teaching-notes-sidebar/commits)
-[![Stars](https://img.shields.io/github/stars/shengdabai/teaching-notes-sidebar?style=social)](https://github.com/shengdabai/teaching-notes-sidebar/stargazers)
-[![关注 @shengdabai](https://img.shields.io/github/followers/shengdabai?style=social)](https://github.com/shengdabai)
+## Credits and license · 致谢与许可证
 
-### 为什么做这个
+Maintained by [Tony Sheng](https://github.com/shengdabai). Related projects include [Insidebar AI](https://github.com/shengdabai/insidebar-ai), [FreeSpace](https://github.com/shengdabai/freespace) and [Browser Extensions](https://github.com/shengdabai/browser-extensions).
 
-我教中文,有 6000 多名学员。每周手工做教学笔记 —— 词、拼音、英文、还要按班级调难度 —— 要花掉好几个小时。于是我做了这个工具:在正在看的网页里,几秒钟生成一条笔记,不用切走。我选择公开构建,让其他老师(和喜欢折腾 AI 的人)都能用、能 fork、能一起改进。
-
-### 是什么
-
-一个 Manifest V3 的 Chrome 扩展,通过工具栏图标打开扩展自有侧边栏。粘贴或输入中文,选一个难度等级,大模型就会生成带拼音和英文释义的格式化教学笔记 —— 可复制,也可导出为 Markdown,笔记自动本地保存。自带 API Key 即可使用,**DeepSeek** 为默认,国内无需 VPN。
-
-### ✨ 功能
-
-- **9 家大模型** —— DeepSeek(默认,免梯子)、MiniMax、GLM(智谱)、ChatGPT、Claude、Kimi(月之暗面)、Qwen(通义/DashScope)、Gemini,以及任意自定义 OpenAI 兼容端点
-- **Chrome 侧边栏** —— 点工具栏图标打开扩展自有界面,不向网页注入面板
-- **3 个难度等级**(拼音按词分组,而非按单个音节):
-  - **A** —— 仅拼音(如 `Běijīng`)
-  - **B** —— 中文 + 逐词拼音(如 `经济jīngjì 发展fāzhǎn`)
-  - **C** —— 仅中文(如 `城市`)
-- **导出** —— 复制到剪贴板或导出 Markdown
-- **自动保存** —— 笔记存于 `chrome.storage.local`
-- **深色模式** —— 完整深/浅色主题
-- **自带 Key** —— API Key 仅存于本地 `chrome.storage`,除了你主动触发的大模型调用,数据不离开你的电脑
-
-### 🧱 技术栈
-
-- **Manifest V3** Chrome 扩展 —— service worker 后台、扩展自有侧边栏(不向网页注入任何界面)
-- **原生 JS(ES Modules)** —— 无框架、无构建步骤;prompt 逻辑统一收敛在 `lib/`
-- **Vitest + jsdom** 测试
-- **GitHub Actions** CI —— 跑测试套件,并校验 `package.json` 与 `manifest.json` 版本同步
-
-### 🚀 安装(加载已解压的扩展)
-
-1. 克隆本仓库:
-   ```bash
-   git clone https://github.com/shengdabai/teaching-notes-sidebar.git
-   ```
-2. 打开 Chrome,进入 `chrome://extensions/`
-3. 打开右上角的 **开发者模式**
-4. 点 **加载已解压的扩展程序**,选中克隆下来的 `teaching-notes-sidebar` 文件夹
-5. 固定扩展,然后点工具栏图标打开侧边栏
-
-### 📖 使用
-
-1. 打开扩展的 **选项** 页,为所选大模型粘贴 API Key(默认 DeepSeek)
-2. 点工具栏图标,打开侧边栏
-3. 输入或粘贴中文,选难度(**A / B / C**),点击生成
-4. 复制到剪贴板或导出 Markdown —— 笔记也会自动本地保存
-
-### 🗺️ 状态
-
-活跃维护,我自己每天教学在用。当前版本 **2.3.0**(`package.json` 与 `manifest.json` 版本保持同步)。
-
-路线图:
-- [ ] 上架 Chrome Web Store
-- [ ] 生词本(CSV 导入/导出)
-- [ ] 批量生成(一次多个词)
-- [ ] 历史记录与搜索
-- [ ] 迁移到 TypeScript
-
-### 🤝 联系 / 关于
-
-我是 **Tony(Sheng)** —— 一名中文老师,在公开构建 AI + 中文教学工具。
-
-如果这个项目对你有用,欢迎 **⭐ Star 本仓库** 并 **[关注 @shengdabai](https://github.com/shengdabai)** —— 这对我帮助很大,也决定我接下来做什么。
-
-也欢迎看看我其他的浏览器 + AI 实验:
-- **[insidebar-ai](https://github.com/shengdabai/insidebar-ai)**
-- **[freespace](https://github.com/shengdabai/freespace)**
-- **[browser-extensions](https://github.com/shengdabai/browser-extensions)**
-
-### 许可证
-
-MIT —— 详见 [LICENSE](LICENSE) 文件。
+This project is licensed under the [MIT License](LICENSE).
